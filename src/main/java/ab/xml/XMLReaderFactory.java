@@ -41,7 +41,7 @@ public abstract class XMLReaderFactory
 	/**
 	 * Class names of factory implementations.
 	 */
-	private static final String[] FACTORY_CLASS_NAMES =
+	static final String[] FACTORY_CLASS_NAMES =
 		{
 			"ab.xml.XmlPullReaderFactory",
 			"ab.xml.StaxReaderFactory"
@@ -71,11 +71,11 @@ public abstract class XMLReaderFactory
 	}
 
 	@SuppressWarnings( { "ErrorNotRethrown", "squid:S1181" } )
-	private static @Nullable XMLReaderFactory newFactory( String className )
+	static @Nullable XMLReaderFactory newFactory( String className )
 	{
 		try
 		{
-			return ( (Class<XMLReaderFactory>)Class.forName( className ) ).getConstructor().newInstance();
+			return ( (Class<XMLReaderFactory>)Class.forName( className ) ).getDeclaredConstructor().newInstance();
 		}
 		catch ( FactoryException | NoClassDefFoundError e )
 		{
@@ -86,7 +86,7 @@ public abstract class XMLReaderFactory
 		catch ( Throwable e )
 		{
 			// ClassNotFoundException if the factory class doesn't exist. If so, the list of factory classes should be corrected.
-			// IllegalAccessException: If the factory class doesn't have a public constructor. If so, the factory class should be corrected.
+			// NoSuchMethodException: If the factory class doesn't have a no-argument constructor. If so, the factory class should be corrected.
 			throw new FactoryException( e );
 		}
 	}
